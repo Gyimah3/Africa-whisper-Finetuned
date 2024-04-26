@@ -1,4 +1,4 @@
-name: Tests
+name: Test Training Moduled
 
 on: [pull_request]
 
@@ -25,7 +25,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+      
+      - name: Change Directory to tests.
+        run: |
+          cd src/tests
 
       - name: Test with pytest
         run: |
-          pytest
+          pytest test_audio_processor.py test_data_prep.py test_load_dataset.py test_model_prep.py
