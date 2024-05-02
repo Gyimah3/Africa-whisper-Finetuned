@@ -1,4 +1,4 @@
-name: Test Training Modules
+name: Test Data and Model Prep Modules
 
 on: [pull_request]
 
