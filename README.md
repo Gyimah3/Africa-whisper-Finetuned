@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-    <img src= "image.png" width="100">
+    <img src= "logo_image.png" width="100">
 </p>
 
 
