@@ -19,7 +19,7 @@ BASE_DEPS = [
     "tf-keras==2.16.0",
     "tensorflow==2.16.1",
     "keras==3.1.1",
-    "scipy==1.12.0",
+    "scipy==1.13.1",
     "tensorflow-probability==0.24.0",
     "faster-whisper==1.0.3",
     "python-dotenv==1.0.1",
