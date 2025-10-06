@@ -1,7 +1,7 @@
 <h1 align="center">African Whisper: ASR for African Languages</h1>
 
 <p align="center">
-  <a href="https://twitter.com/AfriWhisper">
+  <a href="https://x.com/gideongyimah19">
     <img src="https://img.shields.io/twitter/follow/AfriWhisper?style=social" alt="Twitter">
   </a>
   <a href="https://github.com/KevKibe/African-Whisper/commits/">

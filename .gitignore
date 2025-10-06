@@ -9,3 +9,4 @@ venv
 site
 wandb
 **/openai
+__pycache__

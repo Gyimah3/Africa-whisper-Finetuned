@@ -55,6 +55,10 @@ DEFAULT_ALIGN_MODELS_HF = {
     "no": "NbAiLab/nb-wav2vec2-1b-bokmaal",
     "nn": "NbAiLab/nb-wav2vec2-300m-nynorsk",
     "sw": "thinkKenya/wav2vec2-large-xls-r-300m-sw",
+    "mn": "infinitejoy/wav2vec2-large-xls-r-300m-mongolian",
+    "ha": "moro23/wav2vec-large-xls-r-300-ha-colab_4",
+    "kn": "amoghsgopadi/wav2vec2-large-xlsr-kn"
+    #"infinitejoy/wav2vec2-large-xls-r-300m-hausa",
 }
 
 

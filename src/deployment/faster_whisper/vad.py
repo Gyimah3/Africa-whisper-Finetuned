@@ -15,38 +15,174 @@ from tqdm import tqdm
 
 from .diarize import Segment as SegmentX
 
-VAD_SEGMENTATION_URL = "https://whisperx.s3.eu-west-2.amazonaws.com/model_weights/segmentation/0b5b3216d60a2d32fc086b47ea8c67589aaeb26b7e07fcbe620d6d0b83e209ea/pytorch_model.bin"
+# VAD_SEGMENTATION_URL = "https://whisperx.s3.eu-west-2.amazonaws.com/model_weights/segmentation/0b5b3216d60a2d32fc086b47ea8c67589aaeb26b7e07fcbe620d6d0b83e209ea/pytorch_model.bin"
+
+# def load_vad_model(device, vad_onset=0.500, vad_offset=0.363, use_auth_token=None, model_fp=None):
+#     model_dir = torch.hub._get_torch_home()
+#     os.makedirs(model_dir, exist_ok = True)
+#     if model_fp is None:
+#         model_fp = os.path.join(model_dir, "whisperx-vad-segmentation.bin")
+#     if os.path.exists(model_fp) and not os.path.isfile(model_fp):
+#         raise RuntimeError(f"{model_fp} exists and is not a regular file")
+
+#     if not os.path.isfile(model_fp):
+#         with urllib.request.urlopen(VAD_SEGMENTATION_URL) as source, open(model_fp, "wb") as output:
+#             with tqdm(
+#                 total=int(source.info().get("Content-Length")),
+#                 ncols=80,
+#                 unit="iB",
+#                 unit_scale=True,
+#                 unit_divisor=1024,
+#             ) as loop:
+#                 while True:
+#                     buffer = source.read(8192)
+#                     if not buffer:
+#                         break
+
+#                     output.write(buffer)
+#                     loop.update(len(buffer))
+
+#     model_bytes = open(model_fp, "rb").read()
+#     if hashlib.sha256(model_bytes).hexdigest() != VAD_SEGMENTATION_URL.split('/')[-2]:
+#         raise RuntimeError(
+#             "Model has been downloaded but the SHA256 checksum does not not match. Please retry loading the model."
+#         )
+
+#     vad_model = Model.from_pretrained(model_fp, use_auth_token=use_auth_token)
+#     hyperparameters = {"onset": vad_onset,
+#                     "offset": vad_offset,
+#                     "min_duration_on": 0.1,
+#                     "min_duration_off": 0.1}
+#     vad_pipeline = VoiceActivitySegmentation(segmentation=vad_model, device=torch.device(device))
+#     vad_pipeline.instantiate(hyperparameters)
+
+#     return vad_pipeline
+
+# from .diarize import Segment as SegmentX
+
+# # deprecated
+# VAD_SEGMENTATION_URL = "https://whisperx.s3.eu-west-2.amazonaws.com/model_weights/segmentation/0b5b3216d60a2d32fc086b47ea8c67589aaeb26b7e07fcbe620d6d0b83e209ea/pytorch_model.bin"
+
+# def load_vad_model(device, vad_onset=0.500, vad_offset=0.363, use_auth_token=None, model_fp=None):
+#     model_dir = torch.hub._get_torch_home()
+
+#     vad_dir = os.path.dirname(os.path.abspath(__file__))
+
+#     os.makedirs(model_dir, exist_ok = True)
+#     if model_fp is None:
+#         # Dynamically resolve the path to the model file
+#         model_fp = os.path.join(vad_dir, "..", "models", "pytorch_model.bin")
+#         model_fp = os.path.abspath(model_fp)  # Ensure the path is absolute
+#     else:
+#         model_fp = os.path.abspath(model_fp)  # Ensure any provided path is absolute
+
+#     # Check if the resolved model file exists
+#     if not os.path.exists(model_fp):
+#         raise FileNotFoundError(f"Model file not found at {model_fp}")
+
+#     if os.path.exists(model_fp) and not os.path.isfile(model_fp):
+#         raise RuntimeError(f"{model_fp} exists and is not a regular file")
+
+#     model_bytes = open(model_fp, "rb").read()
+#     if hashlib.sha256(model_bytes).hexdigest() != VAD_SEGMENTATION_URL.split('/')[-2]:
+#         raise RuntimeError(
+#             "Model has been downloaded but the SHA256 checksum does not not match. Please retry loading the model."
+#         )
+#     vad_model = Model.from_pretrained(model_fp, use_auth_token=use_auth_token)
+#     hyperparameters = {"onset": vad_onset, 
+#                     "offset": vad_offset,
+#                     "min_duration_on": 0.1,
+#                     "min_duration_off": 0.1}
+#     vad_pipeline = VoiceActivitySegmentation(segmentation=vad_model, device=torch.device(device))
+#     vad_pipeline.instantiate(hyperparameters)
+#     return vad_pipeline
+import hashlib
+import os
+import urllib
+from typing import Callable, Optional, Text, Union
+
+import numpy as np
+import pandas as pd
+import torch
+from pyannote.audio import Model
+from pyannote.audio.core.io import AudioFile
+from pyannote.audio.pipelines import VoiceActivityDetection
+from pyannote.audio.pipelines.utils import PipelineModel
+from pyannote.core import Annotation, Segment, SlidingWindowFeature
+from tqdm import tqdm
+
+from .diarize import Segment as SegmentX
+
+# VAD_SEGMENTATION_URL = "https://whisperx.s3.eu-west-2.amazonaws.com/model_weights/segmentation/0b5b3216d60a2d32fc086b47ea8c67589aaeb26b7e07fcbe620d6d0b83e209ea/pytorch_model.bin"
+
+# def load_vad_model(device, vad_onset=0.500, vad_offset=0.363, use_auth_token=None, model_fp=None):
+#     model_dir = torch.hub._get_torch_home()
+#     os.makedirs(model_dir, exist_ok = True)
+#     if model_fp is None:
+#         model_fp = os.path.join(model_dir, "whisperx-vad-segmentation.bin")
+#     if os.path.exists(model_fp) and not os.path.isfile(model_fp):
+#         raise RuntimeError(f"{model_fp} exists and is not a regular file")
+
+#     if not os.path.isfile(model_fp):
+#         with urllib.request.urlopen(VAD_SEGMENTATION_URL) as source, open(model_fp, "wb") as output:
+#             with tqdm(
+#                 total=int(source.info().get("Content-Length")),
+#                 ncols=80,
+#                 unit="iB",
+#                 unit_scale=True,
+#                 unit_divisor=1024,
+#             ) as loop:
+#                 while True:
+#                     buffer = source.read(8192)
+#                     if not buffer:
+#                         break
+
+#                     output.write(buffer)
+#                     loop.update(len(buffer))
+
+#     model_bytes = open(model_fp, "rb").read()
+#     if hashlib.sha256(model_bytes).hexdigest() != VAD_SEGMENTATION_URL.split('/')[-2]:
+#         raise RuntimeError(
+#             "Model has been downloaded but the SHA256 checksum does not not match. Please retry loading the model."
+#         )
+
+#     vad_model = Model.from_pretrained(model_fp, use_auth_token=use_auth_token)
+#     hyperparameters = {"onset": vad_onset,
+#                     "offset": vad_offset,
+#                     "min_duration_on": 0.1,
+#                     "min_duration_off": 0.1}
+#     vad_pipeline = VoiceActivitySegmentation(segmentation=vad_model, device=torch.device(device))
+#     vad_pipeline.instantiate(hyperparameters)
+
+#     return vad_pipeline
+
+from .diarize import Segment as SegmentX
+
+# deprecated
+# VAD_SEGMENTATION_URL = "https://whisperx.s3.eu-west-2.amazonaws.com/model_weights/segmentation/0b5b3216d60a2d32fc086b47ea8c67589aaeb26b7e07fcbe620d6d0b83e209ea/pytorch_model.bin"
 
 def load_vad_model(device, vad_onset=0.500, vad_offset=0.363, use_auth_token=None, model_fp=None):
     model_dir = torch.hub._get_torch_home()
-    os.makedirs(model_dir, exist_ok = True)
+
+    vad_dir = os.path.dirname(os.path.abspath(__file__))
+
+    os.makedirs(model_dir, exist_ok=True)
     if model_fp is None:
-        model_fp = os.path.join(model_dir, "whisperx-vad-segmentation.bin")
+        # Dynamically resolve the path to the model file
+        model_fp = os.path.join(vad_dir, "..", "models", "pytorch_model.bin")
+        model_fp = os.path.abspath(model_fp)  # Ensure the path is absolute
+    else:
+        model_fp = os.path.abspath(model_fp)  # Ensure any provided path is absolute
+
+    # Check if the resolved model file exists
+    if not os.path.exists(model_fp):
+        raise FileNotFoundError(f"Model file not found at {model_fp}")
+
     if os.path.exists(model_fp) and not os.path.isfile(model_fp):
         raise RuntimeError(f"{model_fp} exists and is not a regular file")
 
-    if not os.path.isfile(model_fp):
-        with urllib.request.urlopen(VAD_SEGMENTATION_URL) as source, open(model_fp, "wb") as output:
-            with tqdm(
-                total=int(source.info().get("Content-Length")),
-                ncols=80,
-                unit="iB",
-                unit_scale=True,
-                unit_divisor=1024,
-            ) as loop:
-                while True:
-                    buffer = source.read(8192)
-                    if not buffer:
-                        break
-
-                    output.write(buffer)
-                    loop.update(len(buffer))
-
-    model_bytes = open(model_fp, "rb").read()
-    if hashlib.sha256(model_bytes).hexdigest() != VAD_SEGMENTATION_URL.split('/')[-2]:
-        raise RuntimeError(
-            "Model has been downloaded but the SHA256 checksum does not not match. Please retry loading the model."
-        )
+    # Removed the checksum validation since we're now relying on a local file.
+    # We assume that if the file is present, it's the correct model.
 
     vad_model = Model.from_pretrained(model_fp, use_auth_token=use_auth_token)
     hyperparameters = {"onset": vad_onset,
@@ -55,8 +191,8 @@ def load_vad_model(device, vad_onset=0.500, vad_offset=0.363, use_auth_token=Non
                     "min_duration_off": 0.1}
     vad_pipeline = VoiceActivitySegmentation(segmentation=vad_model, device=torch.device(device))
     vad_pipeline.instantiate(hyperparameters)
-
     return vad_pipeline
+
 
 class Binarize:
     """Binarize detection scores using hysteresis thresholding, with min-cut operation

@@ -12,6 +12,7 @@ def load_asr_model(whisper_arch,
                compute_type="float16",
                asr_options=None,
                language : Optional[str] = None,
+               task: Optional[str] = 'translate',
                vad_model=None,
                vad_options=None,
                model : Optional[WhisperModel] = None,
@@ -63,7 +64,7 @@ def load_asr_model(whisper_arch,
         )
 
     if language is not None:
-        tokenizer = faster_whisper.tokenizer.Tokenizer(model.hf_tokenizer, model.model.is_multilingual, language=language)
+        tokenizer = faster_whisper.tokenizer.Tokenizer(model.hf_tokenizer, model.model.is_multilingual,language=language, task=task)
     else:
         print("No language specified, language will be first be detected for each audio file (increases inference time).")
         tokenizer = None
@@ -122,6 +123,7 @@ def load_asr_model(whisper_arch,
         model=model,
         vad=vad_model,
         options=default_asr_options,
+        task=task,
         tokenizer=tokenizer,
         language=language,
         suppress_numerals=suppress_numerals,

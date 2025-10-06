@@ -39,10 +39,13 @@ class ModelOptimization:
             print(f"Converting {self.model_name} model to CTranslate2 format")
             conv = TransformersConverter(model_name_or_path=self.model_name)
             conv.convert(output_dir=output_dir)
+            print(f"Model {self.model_name} converted to CTranslate2 format")
         else:
             print(f"Model {self.model_name} is already in CTranslate2 format")
 
-    def load_transcription_model(self, beam_size: int = 5, language = None, is_v3_architecture = False) -> object:
+    def load_transcription_model(self, beam_size: int = 5, language = None ,task: str = 'transcribe',
+            is_v3_architecture: bool = False
+         ) -> object:
         """
         Loads and returns the ASR model for transcription with specified parameters.
 
@@ -77,6 +80,7 @@ class ModelOptimization:
             download_root=model_dir,
             compute_type=compute_type,
             language=language,
+            task=task,
             asr_options=asr_options,
             vad_options={"vad_onset": 0.500, "vad_offset": 0.363},
             threads=8,
