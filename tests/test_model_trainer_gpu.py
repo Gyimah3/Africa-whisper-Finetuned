@@ -51,14 +51,14 @@ class TestTrainerManager(unittest.TestCase):
         )
         self.trainer_batch = Trainer(
             language =["af"],
-            huggingface_token="os.environ.get("HF_TOKEN")",
+            huggingface_token=os.environ.get("HF_TOKEN"),
             model_id=self.model_id,
             dataset=self.dataset_batch,
             model=model,
             feature_processor=feature_processor,
             feature_extractor=feature_extractor,
             tokenizer=tokenizer,
-            wandb_api_key="e0fda284061622e0f7858d6c684281d48fa05ecf",
+            wandb_api_key=os.environ.get("WANDB_API_KEY"),
             use_peft=False,
             processing_task="transcribe"
         )

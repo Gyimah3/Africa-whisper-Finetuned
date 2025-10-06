@@ -1,7 +1,10 @@
 **/wandb
 **/__pycache__
 venv
+# Environment files
 .env
+**/.env
+**/.env.*
 **/blog
 .cache/plugin/social
 **/translate
@@ -10,3 +13,5 @@ site
 wandb
 **/openai
 __pycache__
+.vscode
+venv/
